@@ -3,122 +3,224 @@
 <head>
 <meta charset="utf-8">
 <title>Steel Column Head 3D</title>
-<meta name="claude:search" content="Studio-quality interactive 3D render of a steel column head on a 50x50 cm RC column: four 500x500x20 plates, triangular stiffeners, 8 mm fillet welds and M16 bolts. Has dimension lines, labels, an assembly slider with animation and camera presets.">
+<meta name="claude:search" content="Interactive 3D model of a steel column head (capital) on a 50x50 cm RC column: 20 mm plates, triangular stiffeners, 8 mm fillet welds, M16 bolts. Assembly animation with cinematic camera, exploded view, section cut, click-to-inspect parts, bill of quantities, Arabic and English.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--g1:#eef2f5;--g2:#aab6c1;--ink:#1b2530;--panel:#ffffffd9;--acc:#1f5f8b;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#2a343e;--g2:#10161b;--ink:#e8eef3;--panel:#1c252dd9;--acc:#6fb3dd}}
+:root{--g1:#eef2f5;--g2:#aab6c1;--ink:#1b2530;--panel:#ffffffeb;--acc:#a8741a;--on:#fff;--bd:rgba(255,255,255,.5);color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#2a343e;--g2:#10161b;--ink:#e8eef3;--panel:#1c252deb;--acc:#e0ad4f;--on:#1b1b1b;--bd:rgba(255,255,255,.12)}}
+:root[data-theme="dark"]{--g1:#2a343e;--g2:#10161b;--ink:#e8eef3;--panel:#1c252deb;--acc:#e0ad4f;--on:#1b1b1b;--bd:rgba(255,255,255,.12)}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0;color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 50% 35%,var(--g1),var(--g2))}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-.top,.dock{position:fixed;right:10px;left:10px;display:flex;flex-direction:column;gap:8px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(10,18,26,.3))}
+.top,.dock{position:fixed;right:10px;left:10px;display:flex;flex-direction:column;gap:6px;z-index:2;pointer-events:none}
 .top{top:calc(env(safe-area-inset-top,0px) + 10px)}
 .dock{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
-.p{background:var(--panel);backdrop-filter:blur(8px);border-radius:12px;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.t{font-weight:700;font-size:15px}.t small{font-weight:400;opacity:.7;margin-inline-start:8px}
+.p{pointer-events:auto;background:var(--panel);backdrop-filter:blur(10px);border-radius:12px;padding:8px 12px;display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;border:1px solid var(--bd);box-shadow:0 8px 30px rgba(10,20,30,.18)}
+.t{font-weight:700;font-size:15px}.t small{font-weight:400;opacity:.7;margin-inline-start:8px}.br{color:var(--acc);letter-spacing:.1em}
+.sp{flex:1}
+.g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.gl{font-size:12px;opacity:.7;min-width:62px}
 button{background:transparent;color:var(--ink);border:1px solid var(--acc);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-button[aria-pressed="true"],button.on{background:var(--acc);color:#fff}
+button[aria-pressed="true"],button.on{background:var(--acc);color:var(--on)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input[type=range]{flex:1;min-width:140px;accent-color:var(--acc);direction:ltr}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--acc);direction:ltr}
+.lb{font-size:12px;opacity:.75}
 #cap{font-size:14px;font-weight:600;min-height:20px;flex-basis:100%}
+#desc{font-size:12px;opacity:.8;flex-basis:100%;min-height:16px}
+#cnt{font-size:12px;opacity:.85}
+#card{position:fixed;z-index:3;inset-inline-start:10px;top:calc(env(safe-area-inset-top,0px) + 66px);width:min(340px,calc(100vw - 20px));max-height:44vh;overflow:auto;display:block}
+#card table{width:100%;border-collapse:collapse;font-size:13px}
+#card td,#card th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:start}
+#card img{width:100%;border-radius:8px}
+#card h3{margin:0 0 4px;font-size:15px}
+#card p{margin:2px 0;font-size:13px}
+#x{position:absolute;inset-inline-end:6px;top:6px;padding:2px 8px}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:5;font-size:16px}
+.dock.min .x{display:none}
+@media (max-width:640px){.t small{display:none}.gl{min-width:0;flex-basis:100%}}
+@media print{.top,.dock{display:none}#card{position:static;max-height:none;width:auto}}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div class="top"><div class="p"><span class="t">كابيتال معدني<small>عمود R.C 50×50 · أبعاد بالمم</small></span>
-<button id="bWeld" aria-pressed="true">اللحام</button><button id="bLab" aria-pressed="false">المسميات</button><button id="bDim" aria-pressed="false">الأبعاد</button><button id="bCol" aria-pressed="false">كشف العمود</button><button id="bRot" aria-pressed="false">دوران</button></div></div>
-<div class="dock"><div class="p"><div id="cap"></div><button id="bPlay">تشغيل التجميع</button><input id="sl" type="range" min="0" max="100" value="100" aria-label="التجميع"><button id="vIso" class="on">منظور</button><button id="vTop">مسقط</button><button id="vFront">واجهة</button></div></div>
+<canvas id="c" role="img" aria-label="Steel column head 3D model"></canvas>
+<div id="load">…</div>
+<div class="top">
+ <div class="p"><span class="t"><b class="br">SMART VISION</b> · <span data-i="title"></span><small data-i="sub"></small></span><span class="sp"></span>
+  <button id="bMenu" aria-expanded="true" data-i="menu"></button><button id="bBom" aria-pressed="false" data-i="bom"></button><button id="bShot" data-i="shot"></button><button id="bLang">EN</button></div>
+ <div class="p" id="menu">
+  <div class="g"><span class="gl" data-i="gv"></span><button id="bWeld" aria-pressed="true" data-i="weld"></button><button id="bHi" aria-pressed="false" data-i="hi"></button><button id="bLab" aria-pressed="false" data-i="lab"></button><button id="bDim" aria-pressed="false" data-i="dim"></button><button id="bCol" aria-pressed="false" data-i="col"></button><button id="bCut" aria-pressed="false" data-i="cut"></button><button id="bSlab" aria-pressed="false" data-i="slab"></button><button id="bCor" aria-pressed="false" data-i="cor"></button><button id="bRot" aria-pressed="false" data-i="rot"></button></div>
+  <div class="g"><span class="gl" data-i="ga"></span><button id="a0" aria-pressed="true"></button><button id="a1" aria-pressed="true"></button><button id="a2" aria-pressed="true"></button><button id="a3" aria-pressed="true"></button><button id="aAll" data-i="all"></button><span id="cnt"></span></div>
+ </div>
+</div>
+<div id="card" class="p" hidden><button id="x" aria-label="close">✕</button><div id="cb"></div></div>
+<div class="dock" id="dock"><div class="p">
+ <div id="cap" aria-live="polite"></div><div id="desc" class="x"></div>
+ <button id="bPlay"></button><button id="bSpd">1×</button><button id="bLoop" aria-pressed="false" data-i="loop"></button>
+ <input id="sl" type="range" min="0" max="100" value="100" aria-label="assembly"><button id="bDock" aria-label="toggle">⌄</button>
+ <span class="lb x" data-i="ex"></span><input class="x" id="ex" type="range" min="0" max="100" value="0" aria-label="explode">
+ <span class="x" style="display:flex;gap:6px;flex-wrap:wrap"><button id="vIso" class="on" data-i="iso"></button><button id="vTop" data-i="top"></button><button id="vFront" data-i="front"></button><button id="vUnder" data-i="under"></button></span>
+</div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-const cv=document.getElementById('c');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputEncoding=THREE.sRGBEncoding;
-const S=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(36,1,1,3000);cam.position.set(165,75,165);
-const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,-20,0);ctl.enableDamping=true;ctl.autoRotateSpeed=1.2;ctl.maxPolarAngle=Math.PI*0.62;
-// studio environment for reflections
+const $=id=>document.getElementById(id),load=$('load'),cv=$('c');
+const L={ar:{title:'كابيتال معدني',sub:'عمود R.C 50×50 · الأبعاد بالمم',menu:'القائمة',bom:'الكميات',shot:'صورة',gv:'العرض',ga:'الاتجاهات',weld:'اللحام',hi:'إبراز اللحام',lab:'المسميات',dim:'الأبعاد',col:'كشف الأنكرات',cut:'مقطع',slab:'البلاطة',cor:'لحام الأركان',rot:'دوران',dir:'اتجاه',all:'الكل',play:'▶ تشغيل',pause:'⏸ إيقاف',loop:'تكرار',ex:'تفكيك',iso:'منظور',top:'مسقط',front:'واجهة',under:'من تحت',done:'تم التجميع',
+steps:['١) الألواح الرأسية على وجه العمود','٢) الألواح الأفقية تحت البلاطة','٣) الستيفنرات','٤) مسامير M16','٥) اللحام S=8 مم'],
+desc:['بتتثبّت على وجه العمود بأنكرات M16','بتلامس سقف البلاطة وتبرز 500 مم','مثلثات 500×480×20 بقص ركن 15 مم','4 أنكرات للعمود + 4 مسامير للبلاطة في كل ذراع','فيليه 8 مم على حواف الستيفنرات + لحام الوصلة'],
+lbl:{pl:'لوح 500×500×20',st:'ستيفنر 500×480×20',wd:'لحام فيليه S=8 مم',bv:'M16 × 4 لكل لوح',bh:'M16 × 4 لكل لوح',co:'عمود R.C 50×50'},
+info:{vp:['لوح رأسي','500×500×20 مم، بيتثبت على وجه العمود بـ 4 أنكرات M16'],hp:['لوح أفقي','500×500×20 مم، بيلامس سقف البلاطة ويبرز 500 مم'],st:['ستيفنر','مثلث 500×480×20 مم بقص ركن 15 مم، ملحوم من الجانبين'],bv:['أنكر M16 للعمود','ساق 140 مم غارزة في العمود'],bh:['مسمار M16 للبلاطة','راس وغسالة تحت اللوح الأفقي'],wd:['لحام','فيليه S=8 مم، والدرجة والإجراءات حسب المصمم']},
+bh:['العنصر','العدد','المقاس'],bn:['لوح رأسي','لوح أفقي','ستيفنر','أنكر M16 (عمود)','مسمار M16 (بلاطة)','طول اللحام'],wt:'وزن الحديد التقريبي (بدون لحام ومسامير)',note:'الدرجات والأحمال حسب المصمم. الأرقام هندسية توضيحية.',shotMsg:'اضغط مطولًا على الصورة (أو كليك يمين) لحفظها',cnt:n=>`M16: ${8*n} · ألواح: ${2*n} · ستيفنر: ${2*n}`},
+en:{title:'Steel column head',sub:'R.C column 50×50 · dimensions in mm',menu:'Menu',bom:'BOM',shot:'Snapshot',gv:'View',ga:'Directions',weld:'Welds',hi:'Highlight welds',lab:'Labels',dim:'Dimensions',col:'Show anchors',cut:'Section',slab:'Slab',cor:'Corner welds',rot:'Rotate',dir:'Dir.',all:'All',play:'▶ Play',pause:'⏸ Pause',loop:'Loop',ex:'Explode',iso:'Perspective',top:'Top',front:'Front',under:'From below',done:'Assembled',
+steps:['1) Vertical plates on column faces','2) Horizontal plates under the slab','3) Stiffeners','4) M16 bolts','5) 8 mm welds'],
+desc:['Fixed to the column face with M16 anchors','Bear on the slab soffit, projecting 500 mm','500×480×20 triangles with 15 mm corner snip','4 column anchors + 4 slab bolts per arm','8 mm fillets on stiffener edges + joint weld'],
+lbl:{pl:'Plate 500x500x20',st:'Stiffener 500x480x20',wd:'Fillet weld S=8 mm',bv:'M16 x4 per plate',bh:'M16 x4 per plate',co:'R.C Column 50x50'},
+info:{vp:['Vertical plate','500×500×20 mm, fixed to the column face with 4 M16 anchors'],hp:['Horizontal plate','500×500×20 mm, bears on the slab soffit and projects 500 mm'],st:['Stiffener','500×480×20 mm triangle, 15 mm corner snip, welded both sides'],bv:['M16 column anchor','140 mm shank embedded in the column'],bh:['M16 slab bolt','Head and washer under the horizontal plate'],wd:['Weld','8 mm fillet; grade and procedure per designer']},
+bh:['Item','Qty','Size'],bn:['Vertical plate','Horizontal plate','Stiffener','M16 anchor (column)','M16 bolt (slab)','Weld length'],wt:'Approx. steel weight (excl. welds, bolts)',note:'Grades and loads per designer. Figures are illustrative.',shotMsg:'Long-press (or right-click) the image to save it',cnt:n=>`M16: ${8*n} · plates: ${2*n} · stiffeners: ${2*n}`}};
+let lang='ar';
+if(typeof THREE==='undefined'){load.textContent='تعذّر تحميل مكتبة 3D / 3D library failed to load';throw 0}
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){load.textContent='WebGL غير مدعوم / WebGL not supported';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.outputEncoding=THREE.sRGBEncoding;R.localClippingEnabled=true;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,1,3000);cam.position.set(165,75,165);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,-20,0);ctl.enableDamping=true;ctl.autoRotateSpeed=1.2;ctl.maxPolarAngle=Math.PI*.8;
 const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene();es.background=new THREE.Color(0x44505b);
 [[0,220,0,0xffffff,320],[220,90,110,0xfff0dc,160],[-220,60,-160,0xa9c9ff,140],[0,40,-260,0xffffff,200]].forEach(([x,y,z,c,s])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(s,8,s),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);es.add(m)});
-S.environment=pm.fromScene(es,0.04).texture;
-S.add(new THREE.HemisphereLight(0xffffff,0x778899,0.35));
-const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(120,220,90);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
-Object.assign(key.shadow.camera,{left:-130,right:130,top:130,bottom:-130,near:1,far:600});key.shadow.bias=-0.0004;S.add(key);
-const rim=new THREE.DirectionalLight(0xaac8ff,0.5);rim.position.set(-150,80,-120);S.add(rim);
-// materials
-const cc=document.createElement('canvas');cc.width=cc.height=256;const cx=cc.getContext('2d');cx.fillStyle='#b9b6af';cx.fillRect(0,0,256,256);
-for(let i=0;i<6000;i++){const v=140+Math.random()*70|0;cx.fillStyle='rgb('+v+','+(v-2)+','+(v-7)+')';cx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
+S.environment=pm.fromScene(es,.04).texture;
+S.add(new THREE.HemisphereLight(0xffffff,0x778899,.35));
+const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(120,220,90);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-130,right:130,top:130,bottom:-130,near:1,far:600});key.shadow.bias=-.0004;S.add(key);
+const rim=new THREE.DirectionalLight(0xaac8ff,.5);rim.position.set(-150,80,-120);S.add(rim);
+// textures
+function cvs(n,fn){const c=document.createElement('canvas');c.width=c.height=n;fn(c.getContext('2d'),n);return c}
+const cc=cvs(256,(q,n)=>{q.fillStyle='#b9b6af';q.fillRect(0,0,n,n);for(let i=0;i<6000;i++){const v=140+Math.random()*70|0;q.fillStyle=`rgb(${v},${v-2},${v-7})`;q.fillRect(Math.random()*n,Math.random()*n,1+Math.random()*2,1+Math.random()*2)}});
 const ct=new THREE.CanvasTexture(cc);ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(2,3);ct.encoding=THREE.sRGBEncoding;
-const mConc=new THREE.MeshStandardMaterial({map:ct,roughness:0.95,metalness:0});
-const mSteel=new THREE.MeshStandardMaterial({color:0x8aa2b5,metalness:0.9,roughness:0.32,envMapIntensity:1.2});
-const mStiff=new THREE.MeshStandardMaterial({color:0xd8a24c,metalness:0.8,roughness:0.38,envMapIntensity:1.1});
-const mBolt=new THREE.MeshStandardMaterial({color:0x2a3036,metalness:0.9,roughness:0.3});
-const mWeld=new THREE.MeshStandardMaterial({color:0xe4572e,metalness:0.4,roughness:0.55});
-// helpers
-const t=2,W=0.8,P=[],welds=[],anchors=[],labels=[],dims=[];
-function plate(w,h,d,mat){const b=0.2,a=(w-2*b)/2,c=(h-2*b)/2,s=new THREE.Shape();s.moveTo(-a,-c);s.lineTo(a,-c);s.lineTo(a,c);s.lineTo(-a,c);s.closePath();
- const g=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2});g.center();return new THREE.Mesh(g,mat)}
-function edge(m){m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,40),new THREE.LineBasicMaterial({color:0x0b1118,transparent:true,opacity:0.35})))}
-function reg(g,m,x,y,z,step,off,sc){m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;m.userData={step,off,sc,base:m.position.clone()};g.add(m);P.push(m);return m}
-function weld(ax,len,x,y,z,sx,sy){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(sx*W,0);sh.lineTo(0,sy*W);sh.closePath();
- const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false}),mWeld);if(ax==='y')m.rotation.x=-Math.PI/2;if(ax==='x')m.rotation.y=Math.PI/2;return m}
-function sprite(txt,x,y,z,sw,arr,bg,fg){const c=document.createElement('canvas');c.width=512;c.height=96;const q=c.getContext('2d');q.fillStyle=bg;q.beginPath();q.roundRect?q.roundRect(0,0,512,96,24):q.rect(0,0,512,96);q.fill();q.fillStyle=fg;q.font='bold 44px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(txt,256,50);
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.position.set(x,y,z);s.scale.set(sw,sw*96/512,1);s.visible=false;s.renderOrder=10;S.add(s);arr.push(s)}
-function label(txt,x,y,z){sprite(txt,x,y,z,44,labels,'rgba(20,30,40,.9)','#fff')}
-function dim(a,b,txt){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),g=new THREE.BufferGeometry().setFromPoints([A,B]);
- const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xf2b705,depthTest:false}));l.renderOrder=9;l.visible=false;S.add(l);dims.push(l);
- const m=A.clone().add(B).multiplyScalar(0.5);sprite(txt,m.x,m.y+3,m.z,16,dims,'#f2b705','#1b1b1b');
- [A,B].forEach(p=>{const d=new THREE.Mesh(new THREE.SphereGeometry(0.9,8,8),new THREE.MeshBasicMaterial({color:0xf2b705,depthTest:false}));d.position.copy(p);d.visible=false;d.renderOrder=9;S.add(d);dims.push(d)})}
-// column
-const col=new THREE.Mesh(new THREE.BoxGeometry(50,110,50),mConc);col.position.y=-55;col.castShadow=col.receiveShadow=true;S.add(col);
+const bt=new THREE.CanvasTexture(cvs(256,(q,n)=>{q.fillStyle='#808080';q.fillRect(0,0,n,n);for(let i=0;i<900;i++){const v=100+Math.random()*60|0;q.fillStyle=`rgba(${v},${v},${v},.5)`;q.fillRect(Math.random()*n,Math.random()*n,20+Math.random()*120,1)}}));bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(.05,.05);
+const hc=new THREE.CanvasTexture(cvs(128,(q,n)=>{q.fillStyle='#cfccc4';q.fillRect(0,0,n,n);q.strokeStyle='#8d8a83';q.lineWidth=2;for(let i=-n;i<n*2;i+=16){q.beginPath();q.moveTo(i,n);q.lineTo(i+n,0);q.stroke()}}));hc.wrapS=hc.wrapT=THREE.RepeatWrapping;hc.repeat.set(3,6);
+const mConc=new THREE.MeshStandardMaterial({map:ct,bumpMap:ct,bumpScale:.8,roughness:.95,metalness:0});
+const mSteel=new THREE.MeshPhysicalMaterial({color:0x56626d,metalness:.6,roughness:.42,clearcoat:.5,clearcoatRoughness:.35,envMapIntensity:1.1,bumpMap:bt,bumpScale:.3});
+const mStiff=mSteel.clone();mStiff.color.set(0x66727d);
+const mBolt=new THREE.MeshStandardMaterial({color:0xc3cad1,metalness:1,roughness:.22,envMapIntensity:1.3});
+const mWeld=new THREE.MeshStandardMaterial({color:0x8b8379,metalness:.6,roughness:.5,emissive:0xff6a1a,emissiveIntensity:0});
+const mHi=new THREE.MeshStandardMaterial({color:0xf2b705,emissive:0x553d00,metalness:.3,roughness:.4});
+const mCap=new THREE.MeshStandardMaterial({map:hc,roughness:1,side:THREE.DoubleSide});
+const MATS=[mConc,mSteel,mStiff,mBolt,mWeld,mHi];
+// dimensions in cm (1 unit = 1 cm; labels in mm)
+const D={col:50,t:2,pl:50,st:48,W:.8,sn:1.5},C=D.col/2,t=D.t,W=D.W,arms=[],tags=[],P=[],welds=[],anchors=[],labs=[],dims=[],corners=[],V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const dg=new THREE.Group();S.add(dg);
+function plate(w,h,d,mat){const b=.2,a=(w-2*b)/2,c=(h-2*b)/2,s=new THREE.Shape();s.moveTo(-a,-c);s.lineTo(a,-c);s.lineTo(a,c);s.lineTo(-a,c);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2});g.center();return new THREE.Mesh(g,mat)}
+function edge(m){m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,40),new THREE.LineBasicMaterial({color:0x0b1118,transparent:true,opacity:.35})))}
+function reg(g,m,x,y,z,step,off,part,ex,sc){m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;m.userData={step,off,part,ex:ex||V(0,0,0),sc,k:g.userData.k,base:m.position.clone(),mat:m.material};g.add(m);P.push(m);return m}
+function weld(ax,len,sx,sy){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(sx*W,0);sh.quadraticCurveTo(sx*W*.3,sy*W*.3,0,sy*W);sh.closePath();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false,curveSegments:8}),mWeld);if(ax==='y')m.rotation.x=-Math.PI/2;if(ax==='x')m.rotation.y=Math.PI/2;return m}
+function bead(len){const sh=new THREE.Shape();sh.moveTo(-.7,0);sh.quadraticCurveTo(0,.9,.7,0);sh.closePath();return new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false}),mWeld)}
+function paint(s){const d=s.userData,q=d.c.getContext('2d');q.clearRect(0,0,512,96);q.fillStyle=d.bg;q.beginPath();q.roundRect?q.roundRect(0,0,512,96,24):q.rect(0,0,512,96);q.fill();q.fillStyle=d.fg;q.font='bold 42px "Segoe UI",Tahoma,Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(d.isL?L[lang].lbl[d.key]:d.key,256,50);s.material.map.needsUpdate=true}
+function sprite(key,x,y,z,sw,arr,bg,fg,isL){const c=document.createElement('canvas');c.width=512;c.height=96;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.userData={c,key,bg,fg,isL};s.position.set(x,y,z);s.scale.set(sw,sw*96/512,1);s.visible=false;s.renderOrder=10;dg.add(s);arr.push(s);paint(s)}
+function dim(a,b,txt){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),mt=new THREE.MeshBasicMaterial({color:0xf2b705,depthTest:false}),l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([A,B]),new THREE.LineBasicMaterial({color:0xf2b705,depthTest:false})),dr=B.clone().sub(A).normalize();
+ l.renderOrder=9;l.visible=false;dg.add(l);dims.push(l);
+ [[A,dr.clone().negate()],[B,dr]].forEach(([p,d])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.9,3.2,10),mt);c.quaternion.setFromUnitVectors(V(0,1,0),d);c.position.copy(p).addScaledVector(d,-1.6);c.renderOrder=9;c.visible=false;dg.add(c);dims.push(c)});
+ const m=A.clone().add(B).multiplyScalar(.5);sprite(txt,m.x,m.y+3,m.z,16,dims,'#f2b705','#1b1b1b',false)}
+// column + slab + section caps
+const col=new THREE.Mesh(new THREE.BoxGeometry(D.col,110,D.col),mConc);col.position.y=-55;col.castShadow=col.receiveShadow=true;S.add(col);
+const slab=new THREE.Mesh(new THREE.BoxGeometry(280,30,280),mConc);slab.position.y=15;slab.receiveShadow=true;slab.visible=false;S.add(slab);
+const capC=new THREE.Mesh(new THREE.PlaneGeometry(D.col,110),mCap),capS=new THREE.Mesh(new THREE.PlaneGeometry(280,30),mCap);capC.position.set(0,-55,19);capS.position.set(0,15,19);capC.visible=capS.visible=false;S.add(capC,capS);
+const clip=new THREE.Plane(V(0,0,-1),19);
 // four arms
 for(let k=0;k<4;k++){
- const g=new THREE.Group();g.rotation.y=k*Math.PI/2;S.add(g);
- let m=reg(g,plate(t,50,50,mSteel),25+t/2,-25,0,0,new THREE.Vector3(70,0,0));edge(m);
- m=reg(g,plate(50,t,50,mSteel),25+t+25,-t/2,0,1,new THREE.Vector3(0,70,0));edge(m);
- for(const z of[-17.5,17.5]){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(50,0);sh.lineTo(0,-48);sh.closePath();
-  m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),mStiff);edge(m);reg(g,m,25+t,-t,z-t/2,2,new THREE.Vector3(40,-45,0))}
- for(const z of[-22,22])for(const y of[-12,-25,-38]){
-  const wa=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,0.3,24),mBolt);wa.rotation.z=Math.PI/2;reg(g,wa,27.15,y,z,3,new THREE.Vector3(45,0,0));
-  const hd=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,1.0,6),mBolt);hd.rotation.z=Math.PI/2;reg(g,hd,27.8,y,z,3,new THREE.Vector3(45,0,0));
-  const sk=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,14,12),mBolt);sk.rotation.z=Math.PI/2;reg(g,sk,20,y,z,3,new THREE.Vector3(45,0,0));sk.visible=false;anchors.push(sk)}
- for(const s of[-17.5,17.5])for(const d of[-1,1]){
-  welds.push(reg(g,weld('y',48,0,0,0,1,-d),27,-50,s+d,4,new THREE.Vector3(),true));
-  welds.push(reg(g,weld('x',50,0,0,0,-d,-1),27,-2,s+d,4,new THREE.Vector3(),true))}
- welds.push(reg(g,weld('z',50,0,0,0,1,-1),27,-2,-25,4,new THREE.Vector3(),true));
+ const g=new THREE.Group();g.rotation.y=k*Math.PI/2;g.userData.k=k;S.add(g);arms.push(g);
+ let m=reg(g,plate(t,D.pl,D.pl,mSteel),C+t/2,-D.pl/2,0,0,V(70,0,0),'vp',V(25,0,0));edge(m);
+ m=reg(g,plate(D.pl,t,D.pl,mSteel),C+t+D.pl/2,-t/2,0,1,V(0,70,0),'hp',V(0,-28,0));edge(m);
+ for(const z of[-12,12]){const sh=new THREE.Shape(),n=D.sn;sh.moveTo(n,0);sh.lineTo(D.pl,0);sh.lineTo(0,-D.st);sh.lineTo(0,-n);sh.closePath();
+  m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),mStiff);edge(m);reg(g,m,C+t,-t,z-t/2,2,V(40,-45,0),'st',V(40,-55,0))}
+ for(const z of[-19,19])for(const y of[-14,-36]){
+  const o=V(45,0,0),e=V(70,0,0),wa=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.3,24),mBolt);wa.rotation.z=Math.PI/2;reg(g,wa,27.15,y,z,3,o,'bv',e);
+  const hd=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,1,6),mBolt);hd.rotation.z=Math.PI/2;reg(g,hd,27.8,y,z,3,o,'bv',e);
+  const sk=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,14,12),mBolt);sk.rotation.z=Math.PI/2;reg(g,sk,20,y,z,3,o,'bv',e);sk.visible=false;anchors.push(sk)}
+ for(const x of[40,64])for(const z of[-19,19]){
+  const o=V(0,-45,0),e=V(0,-80,0),wa=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.3,24),mBolt);reg(g,wa,x,-2.15,z,3,o,'bh',e);
+  const hd=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,1,6),mBolt);reg(g,hd,x,-2.8,z,3,o,'bh',e);
+  const sk=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,14,12),mBolt);reg(g,sk,x,4,z,3,o,'bh',e);sk.visible=false;anchors.push(sk)}
+ const we=V(20,-35,0);
+ for(const s of[-12,12])for(const d of[-1,1]){
+  welds.push(reg(g,weld('y',D.st-D.sn,1,-d),27,-50,s+d,4,V(),'wd',we,true));
+  welds.push(reg(g,weld('x',D.pl-D.sn,-d,-1),27+D.sn,-2,s+d,4,V(),'wd',we,true))}
+ welds.push(reg(g,weld('z',D.pl,1,-1),27,-2,-25,4,V(),'wd',we,true));
+ welds.push(reg(g,bead(D.pl),27,0,-25,4,V(),'wd',we,true));
 }
-// ground shadow catcher
-const gr=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.ShadowMaterial({opacity:0.28}));gr.rotation.x=-Math.PI/2;gr.position.y=-110;gr.receiveShadow=true;S.add(gr);
-// labels and dimensions (+X arm)
-label('Plate 500x500x20',64,9,0);label('Stiffener 500x480x20',56,-28,34);label('Fillet weld S=8mm',46,-54,22);label('M16 x3 per row',42,-25,48);label('R.C Column 50x50',0,-95,42);
+// optional corner welds joining adjacent vertical plates
+for(const sx of[-1,1])for(const sz of[-1,1]){const sh=new THREE.Shape();sh.moveTo(sx*27,sz*25);sh.lineTo(sx*25,sz*27);sh.lineTo(sx*27,sz*27);sh.closePath();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:50,bevelEnabled:false}),mWeld);m.rotation.x=Math.PI/2;m.visible=false;S.add(m);corners.push(m)}
+// ground
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.ShadowMaterial({opacity:.28}));gr.rotation.x=-Math.PI/2;gr.position.y=-110;gr.receiveShadow=true;S.add(gr);
+const gt=new THREE.CanvasTexture(cvs(256,(q,n)=>{const g=q.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'#fff');g.addColorStop(.5,'#fff');g.addColorStop(1,'#000');q.fillStyle=g;q.fillRect(0,0,n,n)}));
+const floor=new THREE.Mesh(new THREE.CircleGeometry(320,64),new THREE.MeshStandardMaterial({color:0xd4dbe1,roughness:.3,alphaMap:gt,transparent:true,envMapIntensity:.7}));floor.rotation.x=-Math.PI/2;floor.position.y=-110.3;S.add(floor);
+// labels + dimensions (live in a group that turns toward the camera)
+[['pl',64,9,0],['st',64,-32,36],['wd',36,-56,24],['bv',36,-20,52],['bh',92,-12,10],['co',0,-95,42]].forEach(([k,x,y,z])=>sprite(k,x,y,z,36,labs,'rgba(20,30,40,.9)','#fff',true));
 dim([27,6,-26],[77,6,-26],'500');dim([79,3,-25],[79,3,25],'500');dim([27,-2,-34],[27,-50,-34],'480');
-// assembly
-const STEPS=['١) البلاطات الرأسية على وجه العمود','٢) البلاطات الأفقية','٣) الستيفنرات','٤) مسامير M16','٥) اللحام S=8 مم'];
-const cap=document.getElementById('cap'),sl=document.getElementById('sl');
-function ease(x){return x<0?0:x>1?1:1-Math.pow(1-x,3)}
-function setU(u){let cur=-1;P.forEach(m=>{const d=m.userData,p=ease((u-d.step*0.18)/0.28);m.position.copy(d.base).addScaledVector(d.off,1-p);if(d.sc)m.scale.setScalar(Math.max(p,0.001));if(u>=d.step*0.18)cur=Math.max(cur,d.step)});
- cap.textContent=u>=0.999?'تم التجميع':(cur>=0?STEPS[cur]:'')}
-let play=false,t0=0;
-function start(){t0=performance.now();play=true;document.getElementById('bPlay').classList.add('on')}
-function stop(){play=false;document.getElementById('bPlay').classList.remove('on')}
-sl.oninput=()=>{stop();setU(sl.value/100)};
-document.getElementById('bPlay').onclick=start;
+function numTag(n,x,y,z){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvs(128,(q)=>{q.fillStyle='rgba(31,95,139,.95)';q.beginPath();q.arc(64,64,60,0,7);q.fill();q.fillStyle='#fff';q.font='bold 80px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(n,64,68)})),depthTest:false,transparent:true}));s.position.set(x,y,z);s.scale.set(10,10,1);s.renderOrder=11;S.add(s);tags.push(s)}
+for(let k=0;k<4;k++){const a=k*Math.PI/2;numTag(k+1,52*Math.cos(a),13,-52*Math.sin(a))}
+function faceDims(){let b=-1,bd=-1e9;arms.forEach((g,k)=>{if(!g.visible)return;const d=cam.position.x*Math.cos(k*Math.PI/2)-cam.position.z*Math.sin(k*Math.PI/2);if(d>bd){bd=d;b=k}});dg.visible=b>=0;if(b>=0)dg.rotation.y=b*Math.PI/2}
+// assembly state
+let u=1,exv=0,play=false,speed=1,looping=false,hold=0,goal=null,sel=null,cardKind=null;
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+function setU(v){u=v;const T=L[lang];P.forEach(m=>{const d=m.userData,p=ease((v-d.step*.15-d.k*.04)/.26);m.position.copy(d.base).addScaledVector(d.off,1-p).addScaledVector(d.ex,exv);if(d.sc)m.scale.setScalar(Math.max(p,.001))});
+ let cur=-1;for(let s=0;s<5;s++)if(v>=s*.15)cur=s;
+ $('cap').textContent=v>=.999?T.done:(cur>=0?T.steps[cur]:'');$('desc').textContent=v>=.999||cur<0?'':T.desc[cur];
+ mWeld.emissiveIntensity=v>=.999||v<=.6?0:Math.max(0,1-(v-.6)/.4)*1.4}
+const KF=[[0,[190,90,190],[30,-25,0]],[.15,[115,12,125],[27,-25,0]],[.3,[125,62,95],[50,-2,0]],[.45,[100,-4,110],[50,-26,0]],[.6,[120,10,65],[44,-14,19]],[.8,[85,-30,95],[40,-30,0]],[1,[165,75,165],[0,-20,0]]],vA=V(0,0,0),vB=V(0,0,0);
+function shot(v){let i=0;while(i<KF.length-2&&v>KF[i+1][0])i++;const a=KF[i],b=KF[i+1];let f=Math.min(1,Math.max(0,(v-a[0])/(b[0]-a[0])));f=f*f*(3-2*f);cam.position.set(...a[1]).lerp(vA.set(...b[1]),f);ctl.target.set(...a[2]).lerp(vB.set(...b[2]),f)}
+function lab(){$('bPlay').textContent=play?L[lang].pause:L[lang].play}
+function start(){if(u>=.999){u=0}play=true;ctl.enabled=false;hold=0;lab()}
+function pause(){play=false;ctl.enabled=true;ctl.target.y=Math.max(ctl.target.y,-60);lab()}
+$('bPlay').onclick=()=>play?pause():start();
+$('bSpd').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('bSpd').textContent=speed+'×'};
+$('bLoop').onclick=e=>{looping=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',looping)};
+$('sl').oninput=()=>{if(play)pause();setU($('sl').value/100)};
+$('ex').oninput=()=>{exv=$('ex').value/100;setU(u)};
+$('bDock').onclick=()=>$('dock').classList.toggle('min');
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('bPlay').click()}});
 // toggles
-function tog(id,fn,init){const b=document.getElementById(id);b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v)};if(init!==undefined)fn(init)}
-tog('bWeld',v=>welds.forEach(w=>w.visible=v));tog('bLab',v=>labels.forEach(l=>l.visible=v));tog('bDim',v=>dims.forEach(l=>l.visible=v));
-tog('bCol',v=>{mConc.transparent=v;mConc.opacity=v?0.2:1;mConc.depthWrite=!v;mConc.needsUpdate=true;anchors.forEach(a=>a.visible=v)});
-tog('bRot',v=>ctl.autoRotate=v);
+function tog(id,fn,init){const b=$(id);b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v)};if(init!==undefined)fn(init)}
+let ghost=false,cutOn=false;
+const syncAnch=()=>anchors.forEach(a=>a.visible=ghost||cutOn);
+function setCut(v){cutOn=v;MATS.forEach(m=>{m.clippingPlanes=v?[clip]:null;m.side=v?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true});capC.visible=v;capS.visible=v&&slab.visible;syncAnch()}
+function setSlab(v){slab.visible=v;capS.visible=v&&cutOn;$('bSlab').setAttribute('aria-pressed',v)}
+tog('bWeld',v=>welds.forEach(w=>w.visible=v));tog('bHi',v=>mWeld.color.set(v?0xe4572e:0x8b8379));tog('bLab',v=>labs.forEach(l=>l.visible=v));tog('bDim',v=>dims.forEach(l=>l.visible=v));
+tog('bCol',v=>{ghost=v;mConc.transparent=v;mConc.opacity=v?.2:1;mConc.depthWrite=!v;mConc.needsUpdate=true;syncAnch()});
+tog('bCut',v=>{setCut(v);if(v){goal=V(70,-10,250);ctl.target.set(0,-30,0)}});
+tog('bSlab',setSlab,false);tog('bCor',v=>{corners.forEach(c=>c.visible=v);if(cardKind==='bom')render()});tog('bRot',v=>ctl.autoRotate=v);
+// arms + BOM
+const nOn=()=>arms.filter(g=>g.visible).length;
+function bomHtml(){const T=L[lang],n=nOn(),wp=.5*.5*.02*7850,ws=.5*.48/2*.02*7850,kg=Math.round(n*(2*wp+2*ws)),wl=(4800*n+($('bCor').getAttribute('aria-pressed')==='true'?2000:0))/1000;
+ const r=[[T.bn[0],n,'500×500×20'],[T.bn[1],n,'500×500×20'],[T.bn[2],2*n,'500×480×20'],[T.bn[3],4*n,'M16×140'],[T.bn[4],4*n,'M16'],[T.bn[5],wl.toFixed(1)+' m','S=8']];
+ return `<table><tr>${T.bh.map(h=>`<th>${h}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table><p>${T.wt}: ≈ ${kg} kg</p><p style="opacity:.7">${T.note}</p>`}
+function showCard(k){cardKind=k;$('card').hidden=false;render()}
+function render(){const T=L[lang];if(cardKind==='bom')$('cb').innerHTML=bomHtml();else if(cardKind==='info'&&sel){const i=T.info[sel.userData.part];$('cb').innerHTML=`<h3>${i[0]}</h3><p>${i[1]}</p>`}$('bBom').setAttribute('aria-pressed',cardKind==='bom'&&!$('card').hidden)}
+function closeCard(){$('card').hidden=true;cardKind=null;pick(null,true);$('bBom').setAttribute('aria-pressed',false)}
+$('x').onclick=closeCard;
+$('bBom').onclick=()=>cardKind==='bom'&&!$('card').hidden?closeCard():(pick(null,true),showCard('bom'));
+$('bShot').onclick=()=>{R.render(S,cam);cardKind='shot';$('card').hidden=false;$('cb').innerHTML=`<img alt="snapshot" src="${cv.toDataURL('image/png')}"><p>${L[lang].shotMsg}</p>`};
+function upd(){let n=0;arms.forEach((g,k)=>{const on=$('a'+k).getAttribute('aria-pressed')==='true';g.visible=on;tags[k].visible=on;if(on)n++});$('cnt').textContent=L[lang].cnt(n);if(cardKind==='bom')render()}
+arms.forEach((g,k)=>$('a'+k).onclick=e=>{e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');upd()});
+$('aAll').onclick=()=>{arms.forEach((g,k)=>$('a'+k).setAttribute('aria-pressed','true'));upd()};
+$('bMenu').onclick=()=>{const h=!$('menu').hidden;$('menu').hidden=h;$('bMenu').setAttribute('aria-expanded',!h)};
+// picking
+const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true},ray=new THREE.Raycaster(),mp=new THREE.Vector2();let dn=null;
+function pick(m,quiet){if(sel)sel.material=sel.userData.mat;sel=m;if(m){m.material=mHi;showCard('info')}else if(!quiet&&cardKind==='info')closeCard()}
+cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;mp.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mp,cam);const h=ray.intersectObjects(P,false).find(i=>vis(i.object));pick(h?h.object:null)});
 // camera presets
-let goal=null;const V={vIso:[165,75,165],vTop:[0,260,0.1],vFront:[0,-10,260]};
-Object.keys(V).forEach(id=>document.getElementById(id).onclick=()=>{goal=new THREE.Vector3(...V[id]);Object.keys(V).forEach(k=>document.getElementById(k).classList.toggle('on',k===id))});
+const VW={vIso:[165,75,165],vTop:[0,260,.1],vFront:[0,-10,260],vUnder:[120,-100,160]};
+Object.keys(VW).forEach(id=>$(id).onclick=()=>{if(play)pause();ctl.target.set(0,-20,0);goal=V(...VW[id]);if(id==='vUnder')setSlab(true);if(id==='vTop')setSlab(false);Object.keys(VW).forEach(k=>$(k).classList.toggle('on',k===id))});
+// language
+function applyLang(){const T=L[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[e.dataset.i]);arms.forEach((g,k)=>$('a'+k).textContent=T.dir+' '+(k+1));$('bLang').textContent=lang==='ar'?'EN':'ع';labs.forEach(paint);lab();setU(u);upd();render()}
+$('bLang').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang()};
 function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',rs);rs();
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-setU(1);if(!still)start();
-(function loop(now){requestAnimationFrame(loop);now=now||performance.now();
- if(play){const u=Math.min((now-t0)/10000,1);sl.value=u*100;setU(u);if(u>=1)stop()}
- if(goal){cam.position.lerp(goal,0.08);if(cam.position.distanceTo(goal)<0.5)goal=null}
- ctl.update();R.render(S,cam)})();
+if(innerWidth<720){$('menu').hidden=true;$('bMenu').setAttribute('aria-expanded',false)}
+applyLang();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){u=0;setU(0);shot(0);start()}
+let last=performance.now();
+(function frame(now){requestAnimationFrame(frame);now=now||performance.now();const dt=Math.min(now-last,100);last=now;
+ if(play){if(u>=1){if(looping){if(!hold)hold=now+1400;if(now>hold){hold=0;u=0}}else pause()}else u=Math.min(1,u+dt*speed/10000);$('sl').value=u*100;setU(u);shot(u)}
+ else if(goal){cam.position.lerp(goal,.08);if(cam.position.distanceTo(goal)<.5)goal=null}
+ faceDims();ctl.update();R.render(S,cam);if(load.isConnected)load.remove()})();
 </script>
 </body>
 </html>
